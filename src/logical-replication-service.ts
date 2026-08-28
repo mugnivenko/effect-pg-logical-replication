@@ -86,7 +86,11 @@ const make = <A, E>(
         const latch = yield* Latch.make();
 
         const heartbeat = yield* SubscriptionRef.make(
-          Option.none<{ lsn: Lsn.Lsn; timestamp: PgTimestamp.PgTimestamp; shouldReply: boolean }>(),
+          Option.none<{
+            lsn: Lsn.Lsn;
+            timestamp: PgTimestamp.PgTimestamp;
+            shouldReply: boolean;
+          }>(),
         );
 
         const connectedClient = yield* client.connect();
@@ -231,7 +235,10 @@ const make = <A, E>(
                 PrimaryKeepaliveMessage: ({ endWal, timestamp, shouldReply }) =>
                   Effect.gen(function* () {
                     yield* Effect.logTrace("primary keepalive").pipe(
-                      Effect.annotateLogs({ endWal: Lsn.toString(endWal), shouldReply }),
+                      Effect.annotateLogs({
+                        endWal: Lsn.toString(endWal),
+                        shouldReply,
+                      }),
                     );
 
                     yield* Ref.set(lastLsn, endWal);
@@ -269,7 +276,11 @@ export interface LogicalReplicationService<A, E = never> {
       stream: Stream.Stream<A, E | StreamError>;
       acknowledge: (lsn: Lsn.Lsn, ping?: boolean) => Effect.Effect<void>;
       heartbeat: SubscriptionRef.SubscriptionRef<
-        Option.Option<{ lsn: Lsn.Lsn; timestamp: PgTimestamp.PgTimestamp; shouldReply: boolean }>
+        Option.Option<{
+          lsn: Lsn.Lsn;
+          timestamp: PgTimestamp.PgTimestamp;
+          shouldReply: boolean;
+        }>
       >;
     },
     PgError.PgError,

@@ -39,7 +39,9 @@ const PgContainerLive = Layer.effect(
 );
 
 const createSchema = Effect.fn(function* (container: StartedPostgreSqlContainer) {
-  const sql = yield* PgClient.makeClient({ url: Redacted.make(container.getConnectionUri()) });
+  const sql = yield* PgClient.makeClient({
+    url: Redacted.make(container.getConnectionUri()),
+  });
 
   yield* sql`
     CREATE TABLE users (

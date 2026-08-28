@@ -5,16 +5,16 @@ import * as PgTimestamp from "../../../pg-timestamp.js";
 
 import type {
   Begin,
-  Message,
   Commit,
-  Origin,
-  Type,
-  Insert,
-  Update,
   Delete,
-  Truncate,
+  Insert,
+  Message,
+  Origin,
   Relation,
   TransactionId,
+  Truncate,
+  Type,
+  Update,
 } from "../common/types.js";
 
 export type LogicalReplicationMessageV2 = Data.TaggedEnum<{

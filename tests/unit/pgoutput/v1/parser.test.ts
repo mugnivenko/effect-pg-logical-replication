@@ -149,7 +149,10 @@ describe("PgoutputParserV1", () => {
     it.effect("parses a Commit message with zero LSNs as None", () =>
       Effect.gen(function* () {
         const parser = yield* PgoutputParserV1.make();
-        const buf = PgoutputMother.commit({ lsn: Lsn.zero(), endLsn: Lsn.zero() });
+        const buf = PgoutputMother.commit({
+          lsn: Lsn.zero(),
+          endLsn: Lsn.zero(),
+        });
         const res = yield* parser.parse(buf);
 
         expect(res).toSatisfy(Predicate.isTagged("Commit"));
@@ -205,7 +208,12 @@ describe("PgoutputParserV1", () => {
           namespace,
           name,
           columns: [
-            { name: idColumn, dataTypeId: idDataTypeId, flags: ColumnFlag.Key, typeModifier: -1 },
+            {
+              name: idColumn,
+              dataTypeId: idDataTypeId,
+              flags: ColumnFlag.Key,
+              typeModifier: -1,
+            },
             { name: noteColumn, dataTypeId: noteDataTypeId },
           ],
         });
@@ -249,7 +257,11 @@ describe("PgoutputParserV1", () => {
           const parser = yield* PgoutputParserV1.make();
 
           yield* parser.parse(
-            PgoutputMother.type({ dataTypeId, namespace: typeNamespace, name: typeName }),
+            PgoutputMother.type({
+              dataTypeId,
+              namespace: typeNamespace,
+              name: typeName,
+            }),
           );
 
           const res = yield* parser.parse(
@@ -309,12 +321,18 @@ describe("PgoutputParserV1", () => {
         Effect.gen(function* () {
           const oid = generateOid();
           const [first, second, third, fourth] = uniqueIdentifiers(4);
-          const columns = [first, second, third, fourth].map((name) => ({ name }));
+          const columns = [first, second, third, fourth].map((name) => ({
+            name,
+          }));
           const newTuple = {
-            [first]: TupleColumnValue.Text({ value: faker.string.alphanumeric() }),
+            [first]: TupleColumnValue.Text({
+              value: faker.string.alphanumeric(),
+            }),
             [second]: TupleColumnValue.Null(),
             [third]: TupleColumnValue.Unchanged(),
-            [fourth]: TupleColumnValue.Binary({ value: Buffer.from(randomIdentifier()) }),
+            [fourth]: TupleColumnValue.Binary({
+              value: Buffer.from(randomIdentifier()),
+            }),
           };
 
           const parser = yield* PgoutputParserV1.make();
@@ -335,7 +353,10 @@ describe("PgoutputParserV1", () => {
         const columnName = randomIdentifier();
 
         const parser = yield* PgoutputParserV1.make();
-        const buf = PgoutputMother.insert({ oid, new: { [columnName]: TupleColumnValue.Null() } });
+        const buf = PgoutputMother.insert({
+          oid,
+          new: { [columnName]: TupleColumnValue.Null() },
+        });
         const exit = yield* parser.parse(buf).pipe(Effect.exit);
 
         expect(exit).toSatisfy(Exit.isFailure);
@@ -354,13 +375,24 @@ describe("PgoutputParserV1", () => {
         Effect.gen(function* () {
           const oid = generateOid();
           const [idColumn, noteColumn] = uniqueIdentifiers(2);
-          const columns = [{ name: idColumn, flags: ColumnFlag.Key }, { name: noteColumn }];
+          const columns = [
+            { name: idColumn, flags: ColumnFlag.Key },
+            {
+              name: noteColumn,
+            },
+          ];
 
           const tupleData = UpdateTupleData.Key({
-            value: { [idColumn]: TupleColumnValue.Text({ value: faker.string.numeric() }) },
+            value: {
+              [idColumn]: TupleColumnValue.Text({
+                value: faker.string.numeric(),
+              }),
+            },
           });
           const newTuple = {
-            [idColumn]: TupleColumnValue.Text({ value: faker.string.numeric() }),
+            [idColumn]: TupleColumnValue.Text({
+              value: faker.string.numeric(),
+            }),
             [noteColumn]: TupleColumnValue.Text({ value: randomIdentifier() }),
           };
 
@@ -382,11 +414,18 @@ describe("PgoutputParserV1", () => {
       Effect.gen(function* () {
         const oid = generateOid();
         const [idColumn, noteColumn] = uniqueIdentifiers(2);
-        const columns = [{ name: idColumn, flags: ColumnFlag.Key }, { name: noteColumn }];
+        const columns = [
+          { name: idColumn, flags: ColumnFlag.Key },
+          {
+            name: noteColumn,
+          },
+        ];
 
         const tupleData = UpdateTupleData.Old({
           value: {
-            [idColumn]: TupleColumnValue.Text({ value: faker.string.numeric() }),
+            [idColumn]: TupleColumnValue.Text({
+              value: faker.string.numeric(),
+            }),
             [noteColumn]: TupleColumnValue.Text({ value: randomIdentifier() }),
           },
         });
@@ -414,14 +453,20 @@ describe("PgoutputParserV1", () => {
         const columnName = randomIdentifier();
         const columns = [{ name: columnName }];
 
-        const newTuple = { [columnName]: TupleColumnValue.Text({ value: randomIdentifier() }) };
+        const newTuple = {
+          [columnName]: TupleColumnValue.Text({ value: randomIdentifier() }),
+        };
 
         const parser = yield* PgoutputParserV1.make();
 
         yield* parser.parse(PgoutputMother.relation({ oid, columns }));
 
         const res = yield* parser.parse(
-          PgoutputMother.update({ oid, tupleData: UpdateTupleData.None(), new: newTuple }),
+          PgoutputMother.update({
+            oid,
+            tupleData: UpdateTupleData.None(),
+            new: newTuple,
+          }),
         );
 
         expect(res).toSatisfy(Predicate.isTagged("Update"));
@@ -485,7 +530,9 @@ describe("PgoutputParserV1", () => {
         const oid = generateOid();
 
         const key = faker.string.alpha();
-        const data = DeleteTupleData.Key({ value: { [key]: TupleColumnValue.Null() } });
+        const data = DeleteTupleData.Key({
+          value: { [key]: TupleColumnValue.Null() },
+        });
 
         const parser = yield* PgoutputParserV1.make();
         const buf = PgoutputMother.delete({ oid, tupleData: data });

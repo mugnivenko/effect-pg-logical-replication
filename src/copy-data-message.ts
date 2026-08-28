@@ -71,7 +71,9 @@ export const make = Effect.fnUntraced(function* () {
         ),
         Match.orElse(() =>
           Effect.fail(
-            new UnexpectedCopyDataMessage({ identifier: String.fromCharCode(identifier) }),
+            new UnexpectedCopyDataMessage({
+              identifier: String.fromCharCode(identifier),
+            }),
           ),
         ),
       );

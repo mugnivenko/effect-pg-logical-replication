@@ -16,11 +16,11 @@ import {
 } from "../common/parser.js";
 import { UnknownMessage } from "../../../errors/index.js";
 import {
-  MessageIdentifierByte,
-  TransactionId,
   type DataTypeId,
+  MessageIdentifierByte,
   type RelationId,
   type State,
+  TransactionId,
 } from "../common/types.js";
 import { LogicalReplicationMessageV2, MessageIdentifierByteV2, RelationV2 } from "./types.js";
 
@@ -106,7 +106,12 @@ export const make = Effect.fnUntraced(function* () {
 
     const { dataTypeId, namespace, name } = yield* decodeType<RelationV2>(reader, state);
 
-    return LogicalReplicationMessageV2.Type({ xid, dataTypeId, namespace, name });
+    return LogicalReplicationMessageV2.Type({
+      xid,
+      dataTypeId,
+      namespace,
+      name,
+    });
   });
 
   const decodeInsertV2 = Effect.fn("decodeInsertV2")(function* (
@@ -146,7 +151,12 @@ export const make = Effect.fnUntraced(function* () {
 
     const { relation, tupleData, new: newTuple } = yield* decodeUpdate<RelationV2>(reader, state);
 
-    return LogicalReplicationMessageV2.Update({ xid, relation, tupleData, new: newTuple });
+    return LogicalReplicationMessageV2.Update({
+      xid,
+      relation,
+      tupleData,
+      new: newTuple,
+    });
   });
 
   const decodeDeleteV2 = Effect.fn("decodeDeleteV2")(function* (
@@ -216,7 +226,13 @@ export const make = Effect.fnUntraced(function* () {
     const endLsn = yield* reader.readLsn();
     const timestamp = yield* reader.readTime();
 
-    return LogicalReplicationMessageV2.StreamCommit({ xid, flags, lsn, endLsn, timestamp });
+    return LogicalReplicationMessageV2.StreamCommit({
+      xid,
+      flags,
+      lsn,
+      endLsn,
+      timestamp,
+    });
   });
 
   const decodeStreamAbort = Effect.fn("decodeStreamAbort")(function* (

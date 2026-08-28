@@ -17,8 +17,8 @@ import {
   decodeUpdate,
 } from "../common/parser.js";
 import {
-  MessageIdentifierByte,
   type DataTypeId,
+  MessageIdentifierByte,
   type RelationId,
   type State,
 } from "../common/types.js";

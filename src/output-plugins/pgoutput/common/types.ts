@@ -1,4 +1,4 @@
-import { type Brand, Data, type Option, type MutableHashMap, type Array, HashSet } from "effect";
+import { type Array, type Brand, Data, HashSet, type MutableHashMap, type Option } from "effect";
 
 import * as Lsn from "../../../lsn.js";
 import * as PgTimestamp from "../../../pg-timestamp.js";

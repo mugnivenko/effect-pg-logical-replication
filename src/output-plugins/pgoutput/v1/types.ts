@@ -1,16 +1,16 @@
 import { Data } from "effect";
 
 import type {
-  Relation,
   Begin,
-  Message,
   Commit,
-  Origin,
-  Type,
-  Insert,
-  Update,
   Delete,
+  Insert,
+  Message,
+  Origin,
+  Relation,
   Truncate,
+  Type,
+  Update,
 } from "../common/types.js";
 
 export type LogicalReplicationMessageV1 = Data.TaggedEnum<{

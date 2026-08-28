@@ -21,7 +21,11 @@ export const make = Effect.fnUntraced(function* (buffer: Uint8Array) {
       return yield* Effect.void;
     }
 
-    yield* Effect.logError("UnexpectedEndOfMessage", { length, offset: offsetVal, need });
+    yield* Effect.logError("UnexpectedEndOfMessage", {
+      length,
+      offset: offsetVal,
+      need,
+    });
 
     yield* new UnexpectedEndOfMessage({ length, offset: offsetVal, need });
   });

@@ -6,8 +6,8 @@ A complete rewrite of the pg-logical-replication library in Effect
 
 ## 2. Usage
 
-- This is an example using `pgoutput`. A replication slot(`slot_pgoutput`) must be created on the PostgreSQL
-  server.
+- This is an example using `pgoutput`. A replication slot(`slot_pgoutput`) must
+  be created on the PostgreSQL server.
   - `SELECT * FROM pg_create_logical_replication_slot('slot_pgoutput', 'pgoutput')`
 
 ```typescript

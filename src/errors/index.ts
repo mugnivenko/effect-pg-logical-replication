@@ -1,16 +1,16 @@
 export * as PgError from "./pg/index.js";
 
 export {
-  UnexpectedEndOfMessage,
-  RelationNotFound,
-  UnknownTupleDataMessage,
-  UnknownReplicaIdentity,
   MissingRelation,
-  UnknownTupleDataValueIdentifier,
+  RelationNotFound,
+  UnexpectedEndOfMessage,
   UnknownMessage,
+  UnknownReplicaIdentity,
+  UnknownTupleDataMessage,
+  UnknownTupleDataValueIdentifier,
 } from "./parser.js";
 
-export { UnexpectedCopyDataMessage, ConnectionNotFound } from "./replication.js";
+export { ConnectionNotFound, UnexpectedCopyDataMessage } from "./replication.js";
 
 export { ParseLsnError } from "./lsn.js";
 
@@ -21,10 +21,10 @@ import type { UnexpectedCopyDataMessage } from "./replication.js";
 import type {
   MissingRelation,
   UnexpectedEndOfMessage,
-  UnknownTupleDataValueIdentifier,
+  UnknownMessage,
   UnknownReplicaIdentity,
   UnknownTupleDataMessage,
-  UnknownMessage,
+  UnknownTupleDataValueIdentifier,
 } from "./parser.js";
 
 export type StreamError = PgError.PgError | UnexpectedCopyDataMessage | UnexpectedEndOfMessage;

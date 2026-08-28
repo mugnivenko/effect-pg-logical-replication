@@ -29,13 +29,13 @@ import {
   RelationColumn,
   RelationId,
   ReplicaIdentity,
+  type State,
+  type TransactionId,
   TruncateOption,
   TupleColumnValue,
   TupleDataMessageIdentifier,
   TupleDataValueIdentifier,
   UpdateTupleData,
-  type State,
-  type TransactionId,
 } from "./types.js";
 import { Config } from "../../../logical-replication-service.js";
 
@@ -117,7 +117,11 @@ const readTupleData = Effect.fn("readTuple")(function* (
         }),
       ),
       Match.orElse(() =>
-        Effect.fail(new UnknownTupleDataValueIdentifier({ identifier: String.fromCharCode(kind) })),
+        Effect.fail(
+          new UnknownTupleDataValueIdentifier({
+            identifier: String.fromCharCode(kind),
+          }),
+        ),
       ),
     );
   }
@@ -211,7 +215,14 @@ export const decodeRelation = Effect.fn("decodeRelation")(function* <R extends R
     it.flags === ColumnFlag.Key ? Result.succeed(it.name) : Result.failVoid,
   );
 
-  const msg = { oid, namespace, name, replicaIdentity, columns, keyColumns } satisfies Relation;
+  const msg = {
+    oid,
+    namespace,
+    name,
+    replicaIdentity,
+    columns,
+    keyColumns,
+  } satisfies Relation;
 
   pipe(state.relations, MutableHashMap.set(oid, msg));
 
@@ -273,7 +284,10 @@ export const decodeUpdate = Effect.fn("decodeUpdate")(function* <R extends Relat
         const key = yield* readTupleData(reader, relation);
         /* discard 'N' tuple identifier */ yield* reader.readUint8();
         const newTuple = yield* readTupleData(reader, relation);
-        return { tupleData: UpdateTupleData.Key({ value: key }), new: newTuple };
+        return {
+          tupleData: UpdateTupleData.Key({ value: key }),
+          new: newTuple,
+        };
       }),
     ),
     Match.when(
@@ -282,7 +296,10 @@ export const decodeUpdate = Effect.fn("decodeUpdate")(function* <R extends Relat
         const old = yield* readTupleData(reader, relation);
         /* discard 'N' tuple identifier */ yield* reader.readUint8();
         const newTuple = yield* readTupleData(reader, relation);
-        return { tupleData: UpdateTupleData.Old({ value: old }), new: newTuple };
+        return {
+          tupleData: UpdateTupleData.Old({ value: old }),
+          new: newTuple,
+        };
       }),
     ),
     Match.when(
@@ -293,7 +310,11 @@ export const decodeUpdate = Effect.fn("decodeUpdate")(function* <R extends Relat
       }),
     ),
     Match.orElse(() =>
-      Effect.fail(new UnknownTupleDataMessage({ identifier: String.fromCharCode(submessage) })),
+      Effect.fail(
+        new UnknownTupleDataMessage({
+          identifier: String.fromCharCode(submessage),
+        }),
+      ),
     ),
   );
 
@@ -329,7 +350,11 @@ export const decodeDelete = Effect.fn("decodeDelete")(function* <R extends Relat
       }),
     ),
     Match.orElse(() =>
-      Effect.fail(new UnknownTupleDataMessage({ identifier: String.fromCharCode(msgId) })),
+      Effect.fail(
+        new UnknownTupleDataMessage({
+          identifier: String.fromCharCode(msgId),
+        }),
+      ),
     ),
   );
 

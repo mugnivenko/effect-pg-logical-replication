@@ -1,31 +1,31 @@
-import { layer, describe, expect, describeWrapped } from "@effect/vitest";
+import { describe, describeWrapped, expect, layer } from "@effect/vitest";
 
 import { faker } from "@faker-js/faker";
 
 import {
   Array,
+  Context,
   Deferred,
   Duration,
   Effect,
   Fiber,
   Layer,
+  Option,
   pipe,
-  Stream,
-  Context,
   Record,
   Ref,
-  Option,
   Result,
+  Stream,
   SubscriptionRef,
 } from "effect";
 
 import {
-  LogicalReplication,
-  PgoutputV1,
-  PgoutputPlugin,
   Client,
+  LogicalReplication,
   Lsn,
   Pgoutput,
+  PgoutputPlugin,
+  PgoutputV1,
 } from "../../../src";
 
 import { makeTestClient } from "../../support/test-client.js";
@@ -199,7 +199,9 @@ describe("decoder", () => {
 
         expect(message).toBeDefined();
         expect(message).toSatisfy(PgoutputV1.LogicalReplicationMessageV1.$is("Update"));
-        if (!PgoutputV1.LogicalReplicationMessageV1.$is("Update")(message)) return;
+        if (!PgoutputV1.LogicalReplicationMessageV1.$is("Update")(message)) {
+          return;
+        }
         expect(message.relation.name).toBe("users");
         expect(message.tupleData).toSatisfy(Pgoutput.UpdateTupleData.$is("None"));
         expect(message.new).toStrictEqual(
@@ -227,8 +229,12 @@ describe("decoder", () => {
             Stream.runForEach(() =>
               Ref.updateAndGet(inserted, (num) => num + 1).pipe(
                 Effect.flatMap((num) => {
-                  if (num === 5) return Deferred.complete(fiveInserted, Effect.void);
-                  if (num === 10) return Deferred.complete(tenInserted, Effect.void);
+                  if (num === 5) {
+                    return Deferred.complete(fiveInserted, Effect.void);
+                  }
+                  if (num === 10) {
+                    return Deferred.complete(tenInserted, Effect.void);
+                  }
                   return Effect.void;
                 }),
               ),
@@ -236,7 +242,8 @@ describe("decoder", () => {
           )
           .pipe(Effect.forkScoped);
 
-        const insertFive = () => sql`
+        const insertFive = () =>
+          sql`
           INSERT INTO users(firstname, lastname, email, phone)
           SELECT md5(RANDOM()::TEXT), md5(RANDOM()::TEXT), md5(RANDOM()::TEXT), md5(RANDOM()::TEXT)
           FROM generate_series(1, 5) RETURNING *
@@ -298,7 +305,9 @@ describe("decoder", () => {
 
         expect(message).toBeDefined();
         expect(message).toSatisfy(PgoutputV1.LogicalReplicationMessageV1.$is("Message"));
-        if (!PgoutputV1.LogicalReplicationMessageV1.$is("Message")(message)) return;
+        if (!PgoutputV1.LogicalReplicationMessageV1.$is("Message")(message)) {
+          return;
+        }
         expect(message.transactional).toBe(true);
         expect(message.prefix).toBe(prefix);
         expect(message.content).toStrictEqual(Buffer.from(content));
@@ -340,7 +349,9 @@ describe("decoder", () => {
 
           expect(message).toBeDefined();
           expect(message).toSatisfy(PgoutputV1.LogicalReplicationMessageV1.$is("Delete"));
-          if (!PgoutputV1.LogicalReplicationMessageV1.$is("Delete")(message)) return;
+          if (!PgoutputV1.LogicalReplicationMessageV1.$is("Delete")(message)) {
+            return;
+          }
           expect(message.relation.name).toBe("users");
           expect(message.tupleData).toSatisfy(Pgoutput.DeleteTupleData.$is("Key"));
           expect(message.tupleData.value["id"]).toStrictEqual(
@@ -386,7 +397,9 @@ describe("decoder", () => {
           yield* sql`ALTER TABLE users REPLICA IDENTITY DEFAULT`;
 
           expect(message).toBeDefined();
-          if (!PgoutputV1.LogicalReplicationMessageV1.$is("Delete")(message)) return;
+          if (!PgoutputV1.LogicalReplicationMessageV1.$is("Delete")(message)) {
+            return;
+          }
           expect(message.tupleData).toSatisfy(Pgoutput.DeleteTupleData.$is("Old"));
           expect(message.tupleData.value).toStrictEqual(
             pipe(

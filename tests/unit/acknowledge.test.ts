@@ -1,22 +1,11 @@
 import EventEmitter from "node:events";
 
 import { vi } from "vitest";
-import { describe, it, expect } from "@effect/vitest";
+import { describe, expect, it } from "@effect/vitest";
 
 import { faker } from "@faker-js/faker";
 
-import {
-  Clock,
-  Context,
-  Deferred,
-  Duration,
-  Effect,
-  Exit,
-  Fiber,
-  Layer,
-  Scope,
-  Stream,
-} from "effect";
+import { Context, Deferred, Duration, Effect, Exit, Fiber, Layer, Scope, Stream } from "effect";
 import { TestClock } from "effect/testing";
 
 import { Client, LogicalReplication, OutputPlugin } from "../../src";
@@ -40,7 +29,9 @@ const makeFixture = Effect.gen(function* () {
   const sendCopyFromChunk = vi.fn(() => {
     Effect.runFork(Deferred.succeed(acked, undefined));
   });
-  const mockConnection = Object.assign(new EventEmitter(), { sendCopyFromChunk });
+  const mockConnection = Object.assign(new EventEmitter(), {
+    sendCopyFromChunk,
+  });
 
   const clientEventEmitter = new EventEmitter();
   const clientOn = vi.fn(clientEventEmitter.on.bind(clientEventEmitter));
@@ -54,7 +45,13 @@ const makeFixture = Effect.gen(function* () {
 
   const MockClient = Layer.succeed(Client.Client, {
     query: (() =>
-      Effect.succeed({ command: "", rowCount: 0, oid: 0, rows: [], fields: [] })) as Query,
+      Effect.succeed({
+        command: "",
+        rowCount: 0,
+        oid: 0,
+        rows: [],
+        fields: [],
+      })) as Query,
     connect: () => Effect.succeed(mockConnectedClient as never),
   });
 
@@ -68,7 +65,14 @@ const makeFixture = Effect.gen(function* () {
     Layer.provide(MockClient),
   );
 
-  return { acked, parsed, started, sendCopyFromChunk, mockConnection, TestLayer };
+  return {
+    acked,
+    parsed,
+    started,
+    sendCopyFromChunk,
+    mockConnection,
+    TestLayer,
+  };
 });
 
 describe("acknowledge", () => {
@@ -86,19 +90,28 @@ describe("acknowledge", () => {
 
           yield* Effect.raceFirst(Deferred.await(acked), Fiber.join(drain));
 
-          const status = yield* StandbyStatusUpdate.make({ endWal: Lsn.zero(), ping: false });
+          const status = yield* StandbyStatusUpdate.make({
+            endWal: Lsn.zero(),
+            ping: false,
+          });
 
           expect(sendCopyFromChunk).toHaveBeenCalledTimes(1);
           expect(sendCopyFromChunk).to.have.been.lastCalledWith(status);
 
           yield* TestClock.adjust(Duration.seconds(10));
-          const newStatus = yield* StandbyStatusUpdate.make({ endWal: Lsn.zero(), ping: false });
+          const newStatus = yield* StandbyStatusUpdate.make({
+            endWal: Lsn.zero(),
+            ping: false,
+          });
 
           expect(sendCopyFromChunk).toHaveBeenCalledTimes(2);
           expect(sendCopyFromChunk).to.have.been.lastCalledWith(newStatus);
 
           yield* TestClock.adjust(Duration.seconds(20));
-          const latestStatus = yield* StandbyStatusUpdate.make({ endWal: Lsn.zero(), ping: false });
+          const latestStatus = yield* StandbyStatusUpdate.make({
+            endWal: Lsn.zero(),
+            ping: false,
+          });
 
           expect(sendCopyFromChunk).toHaveBeenCalledTimes(4);
           expect(sendCopyFromChunk).to.have.been.lastCalledWith(latestStatus);
@@ -123,7 +136,10 @@ describe("acknowledge", () => {
 
           yield* Effect.raceFirst(Deferred.await(acked), Fiber.join(drain));
 
-          const status = yield* StandbyStatusUpdate.make({ endWal: Lsn.zero(), ping: false });
+          const status = yield* StandbyStatusUpdate.make({
+            endWal: Lsn.zero(),
+            ping: false,
+          });
 
           expect(sendCopyFromChunk).toHaveBeenCalledTimes(1);
           expect(sendCopyFromChunk).to.have.been.lastCalledWith(status);
@@ -138,7 +154,10 @@ describe("acknowledge", () => {
           });
           yield* Deferred.await(parsed);
           yield* TestClock.adjust(Duration.seconds(10));
-          const latestStatus = yield* StandbyStatusUpdate.make({ endWal: WAL_END, ping: false });
+          const latestStatus = yield* StandbyStatusUpdate.make({
+            endWal: WAL_END,
+            ping: false,
+          });
 
           expect(sendCopyFromChunk).toHaveBeenCalledTimes(2);
           expect(sendCopyFromChunk).to.have.been.lastCalledWith(latestStatus);
@@ -162,7 +181,10 @@ describe("acknowledge", () => {
 
           yield* Effect.raceFirst(Deferred.await(acked), Fiber.join(drain));
 
-          const status = yield* StandbyStatusUpdate.make({ endWal: Lsn.zero(), ping: false });
+          const status = yield* StandbyStatusUpdate.make({
+            endWal: Lsn.zero(),
+            ping: false,
+          });
 
           expect(sendCopyFromChunk).toHaveBeenCalledTimes(1);
           expect(sendCopyFromChunk).to.have.been.lastCalledWith(status);
@@ -171,7 +193,10 @@ describe("acknowledge", () => {
             chunk: WireMother.keepalive({ endWal: WAL_END, shouldReply: true }),
           });
           yield* TestClock.adjust(Duration.zero);
-          const latestStatus = yield* StandbyStatusUpdate.make({ endWal: WAL_END, ping: true });
+          const latestStatus = yield* StandbyStatusUpdate.make({
+            endWal: WAL_END,
+            ping: true,
+          });
 
           expect(sendCopyFromChunk).toHaveBeenCalledTimes(2);
           expect(sendCopyFromChunk).to.have.been.lastCalledWith(latestStatus);
@@ -229,13 +254,23 @@ describe("acknowledge", () => {
       const sendCopyFromChunk = vi.fn(() => {
         throw new Error("socket closed");
       });
-      const mockConnection = Object.assign(new EventEmitter(), { sendCopyFromChunk });
+      const mockConnection = Object.assign(new EventEmitter(), {
+        sendCopyFromChunk,
+      });
 
-      const mockClient = Object.assign(new EventEmitter(), { connection: mockConnection });
+      const mockClient = Object.assign(new EventEmitter(), {
+        connection: mockConnection,
+      });
 
       const MockClient = Layer.succeed(Client.Client, {
         query: (() =>
-          Effect.succeed({ command: "", rowCount: 0, oid: 0, rows: [], fields: [] })) as Query,
+          Effect.succeed({
+            command: "",
+            rowCount: 0,
+            oid: 0,
+            rows: [],
+            fields: [],
+          })) as Query,
         connect: () => Effect.succeed(mockClient as never),
       });
 
@@ -267,15 +302,18 @@ describe("acknowledge", () => {
     }),
   );
 
-  it.effect("acks with the correct wire bytes", () => {
-    const timestamp = PgTimestamp.fromWire(faker.number.bigInt());
-
-    return makeFixture.pipe(
+  it.effect("acks with the correct wire bytes", () =>
+    makeFixture.pipe(
       Effect.flatMap(({ acked, started, mockConnection, sendCopyFromChunk, TestLayer }) =>
         Effect.gen(function* () {
-          // yield* TestClock.adjust(PgTimestamp.toNanos(timestamp));
+          const timestamp = PgTimestamp.fromWire(faker.number.bigInt());
 
-          const expected = WireMother.standbyStatusUpdate({ walEnd: Lsn.make(1n), timestamp });
+          yield* TestClock.adjust(PgTimestamp.toNanos(timestamp));
+
+          const expected = WireMother.standbyStatusUpdate({
+            walEnd: Lsn.make(1n),
+            timestamp,
+          });
 
           const logicalReplication = yield* TestReplication;
           const { stream } = yield* logicalReplication.subscribe("slot_pgoutput");
@@ -286,24 +324,8 @@ describe("acknowledge", () => {
           yield* Deferred.await(acked);
 
           expect(sendCopyFromChunk).toHaveBeenLastCalledWith(expected);
-        }).pipe(
-          Effect.provide(TestLayer),
-          // TestClock.adjust converts nanos via Number(nanos) / 1_000_000 (Duration.toMillis),
-          // which is already lossy for real epoch nanos (~1e18, past Number.MAX_SAFE_INTEGER).
-          // Clock.monotonicTimeNanos is rebuilt from that rounded millis value, so it drifts by
-          // more than the wire format's microsecond precision allows. An exact Clock override
-          // sidesteps TestClock's float representation so the test reads back the exact timestamp.
-          Effect.provideService(Clock.Clock, {
-            monotonicTimeNanosUnsafe: () => timestamp.micros * 1000n,
-            monotonicTimeNanos: Effect.succeed(timestamp.micros * 1000n),
-            currentTimeMillisUnsafe: () => Number(timestamp.micros / 1000n),
-            currentTimeMillis: Effect.succeed(Number(timestamp.micros / 1000n)),
-            currentTimeNanosUnsafe: () => timestamp.micros * 1000n,
-            currentTimeNanos: Effect.succeed(timestamp.micros * 1000n),
-            sleep: () => Effect.never,
-          }),
-        ),
+        }).pipe(Effect.provide(TestLayer)),
       ),
-    );
-  });
+    ),
+  );
 });

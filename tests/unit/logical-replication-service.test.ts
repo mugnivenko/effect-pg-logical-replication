@@ -1,7 +1,7 @@
 import EventEmitter from "node:events";
 
 import { vi } from "vitest";
-import { describe, it, expect } from "@effect/vitest";
+import { describe, expect, it } from "@effect/vitest";
 
 import {
   Cause,
@@ -43,7 +43,11 @@ const makeFixture = Effect.gen(function* () {
   const off = vi.fn(eventEmitter.off.bind(eventEmitter));
   const sendCopyFromChunk = vi.fn(() => {});
 
-  const mockConnection = Object.assign(eventEmitter, { on, off, sendCopyFromChunk });
+  const mockConnection = Object.assign(eventEmitter, {
+    on,
+    off,
+    sendCopyFromChunk,
+  });
 
   const clientEventEmitter = new EventEmitter();
   const clientOn = vi.fn(clientEventEmitter.on.bind(clientEventEmitter));
@@ -57,7 +61,13 @@ const makeFixture = Effect.gen(function* () {
 
   const MockClient = Layer.succeed(Client.Client, {
     query: (() =>
-      Effect.succeed({ command: "", rowCount: 0, oid: 0, rows: [], fields: [] })) as Query,
+      Effect.succeed({
+        command: "",
+        rowCount: 0,
+        oid: 0,
+        rows: [],
+        fields: [],
+      })) as Query,
     connect: () => Effect.succeed(mockConnectedClient as never),
   });
 
@@ -97,7 +107,9 @@ describe("Logival replication service", () => {
             Stream.runForEach((msg) =>
               Effect.gen(function* () {
                 onMessage(msg);
-                if (onMessage.mock.calls.length === 2) yield* Deferred.done(done, Exit.void);
+                if (onMessage.mock.calls.length === 2) {
+                  yield* Deferred.done(done, Exit.void);
+                }
               }),
             ),
             Effect.forkScoped,
@@ -106,8 +118,12 @@ describe("Logival replication service", () => {
           const payload1 = Buffer.from([0x01]);
           const payload2 = Buffer.from([0x01]);
 
-          mockConnection.emit("copyData", { chunk: WireMother.walData({ payload: payload1 }) });
-          mockConnection.emit("copyData", { chunk: WireMother.walData({ payload: payload2 }) });
+          mockConnection.emit("copyData", {
+            chunk: WireMother.walData({ payload: payload1 }),
+          });
+          mockConnection.emit("copyData", {
+            chunk: WireMother.walData({ payload: payload2 }),
+          });
 
           yield* Deferred.await(done);
 
@@ -184,7 +200,11 @@ describe("Logival replication service", () => {
           if (Exit.isFailure(exit)) {
             const failure = pipe(exit.cause, Cause.findFail, Result.getOrThrow);
             expect(failure.error).toStrictEqual(
-              new UnknownError({ cause: err, message: undefined, operation: undefined }),
+              new UnknownError({
+                cause: err,
+                message: undefined,
+                operation: undefined,
+              }),
             );
           }
         }).pipe(Effect.provide(TestLayer)),
@@ -205,7 +225,9 @@ describe("Logival replication service", () => {
           yield* Deferred.await(started);
           const payload = Buffer.from([0x01]);
 
-          mockConnection.emit("copyData", { chunk: WireMother.walData({ payload }) });
+          mockConnection.emit("copyData", {
+            chunk: WireMother.walData({ payload }),
+          });
           mockConnection.emit("close", {});
 
           const exit = yield* Fiber.await(fiber);
@@ -232,7 +254,9 @@ describe("Logival replication service", () => {
           yield* Deferred.await(started);
           const payload = Buffer.from([0x01]);
 
-          mockConnection.emit("copyData", { chunk: WireMother.walData({ payload }) });
+          mockConnection.emit("copyData", {
+            chunk: WireMother.walData({ payload }),
+          });
           mockConnection.emit("error", new Error("Connection terminated"));
 
           const exit = yield* Fiber.await(fiber);
@@ -256,7 +280,10 @@ describe("Logival replication service", () => {
 
           const WAL_END = Lsn.make(faker.number.bigInt());
           yield* acknowledge(WAL_END, true);
-          const latestStatus = yield* StandbyStatusUpdate.make({ endWal: WAL_END, ping: true });
+          const latestStatus = yield* StandbyStatusUpdate.make({
+            endWal: WAL_END,
+            ping: true,
+          });
 
           expect(mockConnection.sendCopyFromChunk).toHaveBeenCalledTimes(1);
           expect(mockConnection.sendCopyFromChunk).lastCalledWith(latestStatus);
@@ -275,7 +302,10 @@ describe("Logival replication service", () => {
           const endWal = Lsn.zero();
 
           yield* acknowledge(endWal);
-          const latestStatus = yield* StandbyStatusUpdate.make({ endWal, ping: false });
+          const latestStatus = yield* StandbyStatusUpdate.make({
+            endWal,
+            ping: false,
+          });
 
           expect(mockConnection.sendCopyFromChunk).toHaveBeenCalledTimes(1);
           expect(mockConnection.sendCopyFromChunk).lastCalledWith(latestStatus);
@@ -294,7 +324,10 @@ describe("Logival replication service", () => {
           const endWal = Lsn.zero();
 
           yield* acknowledge(endWal);
-          const latestStatus = yield* StandbyStatusUpdate.make({ endWal, ping: false });
+          const latestStatus = yield* StandbyStatusUpdate.make({
+            endWal,
+            ping: false,
+          });
 
           expect(mockConnection.sendCopyFromChunk).toHaveBeenCalledTimes(1);
           expect(mockConnection.sendCopyFromChunk).lastCalledWith(latestStatus);

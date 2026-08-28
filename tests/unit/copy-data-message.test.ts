@@ -1,6 +1,6 @@
 import { faker } from "@faker-js/faker";
 
-import { describe, it, expect } from "@effect/vitest";
+import { describe, expect, it } from "@effect/vitest";
 import { Effect, Exit, pipe, Predicate } from "effect";
 
 import * as CopyDataMessage from "../../src/copy-data-message";
@@ -76,7 +76,10 @@ describe("standby-status-update", () => {
 
   it("sets the ping byte when requested", () =>
     Effect.gen(function* () {
-      const buf = yield* StandbyStatusUpdate.make({ endWal: Lsn.zero(), ping: true });
+      const buf = yield* StandbyStatusUpdate.make({
+        endWal: Lsn.zero(),
+        ping: true,
+      });
       expect(buf.readInt8(33)).toBe(1);
     }));
 });

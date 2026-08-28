@@ -1,8 +1,8 @@
-import { layer, describe, expect } from "@effect/vitest";
+import { describe, expect, layer } from "@effect/vitest";
 
 import { Context, Deferred, Effect, Fiber, Layer, Ref, Stream } from "effect";
 
-import { LogicalReplication, PgoutputV1, PgoutputPlugin, Client } from "../../src";
+import { Client, LogicalReplication, PgoutputPlugin, PgoutputV1 } from "../../src";
 import { StreamError } from "../../src/errors";
 
 import { makeTestClient } from "../support/test-client.js";
@@ -38,7 +38,8 @@ describe("acknowledge", () => {
           const sql = yield* TestClient;
           const inserted = yield* Ref.make(0);
 
-          const insertFive = () => sql`
+          const insertFive = () =>
+            sql`
           INSERT INTO users(firstname, lastname, email, phone)
           SELECT md5(RANDOM()::TEXT), md5(RANDOM()::TEXT), md5(RANDOM()::TEXT), md5(RANDOM()::TEXT)
           FROM generate_series(1, 5) RETURNING *
@@ -46,10 +47,15 @@ describe("acknowledge", () => {
 
           const countInserts = (
             stream: Stream.Stream<PgoutputV1.LogicalReplicationMessageV1, StreamError>,
-            onCount: { readonly target: number; readonly deferred: Deferred.Deferred<void> },
+            onCount: {
+              readonly target: number;
+              readonly deferred: Deferred.Deferred<void>;
+            },
           ) =>
             Stream.runForEach(stream, (msg) => {
-              if (!PgoutputV1.LogicalReplicationMessageV1.$is("Insert")(msg)) return Effect.void;
+              if (!PgoutputV1.LogicalReplicationMessageV1.$is("Insert")(msg)) {
+                return Effect.void;
+              }
 
               return Effect.gen(function* () {
                 const count = yield* Ref.updateAndGet(inserted, (count) => count + 1);

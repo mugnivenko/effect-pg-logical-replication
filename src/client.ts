@@ -1,9 +1,9 @@
-import { Config, Context, Effect, Layer, Predicate, Redacted } from "effect";
+import { Config, Context, Effect, Layer, Option, Predicate, Redacted } from "effect";
 import { PgClientConfig } from "@effect/sql-pg/PgClient";
 
 import {
-  ClientConfig,
   Client as PgClient,
+  ClientConfig,
   QueryArrayConfig,
   QueryArrayResult,
   QueryConfig,
@@ -32,7 +32,22 @@ export interface Query {
   ): Effect.Effect<QueryResult<R>, PgError.PgError>;
 }
 
+const queryText = (textOrConfig: string | QueryConfig<unknown[]>): string =>
+  Predicate.isString(textOrConfig) ? textOrConfig : textOrConfig.text;
+
 export const make = Effect.fnUntraced(function* (options: PgClientConfig) {
+  yield* Effect.logDebug("creating client").pipe(
+    Effect.annotateLogs({
+      host: options.host,
+      port: options.port,
+      database: options.database,
+      username: options.username,
+      applicationName: options.applicationName ?? "effect/pg/logical-replication",
+      ssl: Predicate.isNotUndefined(options.ssl),
+      fromUrl: Predicate.isNotUndefined(options.url),
+    }),
+  );
+
   const client = yield* Effect.acquireRelease(
     Effect.try({
       try: () =>
@@ -53,8 +68,23 @@ export const make = Effect.fnUntraced(function* (options: PgClientConfig) {
           replication: "database",
         } as ReplicationClientConfig),
       catch: (cause) => PgError.classify(cause, "PgClient: Failed to create client", "create"),
-    }),
-    (client) => Effect.promise(() => client.end()).pipe(Effect.timeoutOption(1000)),
+    }).pipe(
+      Effect.tap(() => Effect.logDebug("client created")),
+      Effect.tapCause((cause) => Effect.logError("failed to create client", cause)),
+    ),
+    (client) =>
+      Effect.gen(function* () {
+        yield* Effect.logDebug("closing client");
+
+        const maybeClosed = yield* Effect.promise(() => client.end()).pipe(
+          Effect.timeoutOption(1000),
+        );
+
+        yield* Option.match(maybeClosed, {
+          onSome: () => Effect.logDebug("client closed"),
+          onNone: () => Effect.logWarning("client close timed out"),
+        });
+      }),
     { interruptible: true },
   );
 
@@ -62,18 +92,36 @@ export const make = Effect.fnUntraced(function* (options: PgClientConfig) {
     textOrConfig: string | QueryConfig<unknown[]>,
     values?: QueryConfigValues<unknown[]>,
   ) {
+    const text = queryText(textOrConfig);
+
+    yield* Effect.logTrace("query").pipe(
+      Effect.annotateLogs({
+        text,
+        ...(Predicate.isNotUndefined(values) && { values }),
+      }),
+    );
+
     return yield* Effect.tryPromise({
       try: () => client.query(textOrConfig, values),
       catch: (cause) => PgError.classify(cause, "PgClient: query failed", "query"),
-    });
+    }).pipe(
+      Effect.tap(() => Effect.logTrace("query completed")),
+      Effect.tapCause((cause) => Effect.logError("query failed", cause)),
+      Effect.annotateLogs({ text }),
+    );
   }) as Query;
 
   return {
     connect: Effect.fn("Client.connect")(function* () {
+      yield* Effect.logDebug("connecting");
+
       return yield* Effect.tryPromise({
         try: () => client.connect(),
         catch: (cause) => PgError.classify(cause, "PgClient: Failed to connect", "connect"),
-      });
+      }).pipe(
+        Effect.tap(() => Effect.logDebug("connected")),
+        Effect.tapCause((cause) => Effect.logError("connect failed", cause)),
+      );
     }),
     query,
   };

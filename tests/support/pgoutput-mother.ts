@@ -4,15 +4,15 @@ import * as Lsn from "../../src/lsn.js";
 import * as PgTimestamp from "../../src/pg-timestamp.js";
 import {
   ColumnFlag,
+  DeleteTupleData,
   MessageIdentifierByte,
   ReplicaIdentity,
   TruncateOption,
-  TupleDataMessageIdentifier,
-  DeleteTupleData,
-  UpdateTupleData,
-  TupleDataValueIdentifier,
-  type TupleData,
   TupleColumnValue,
+  type TupleData,
+  TupleDataMessageIdentifier,
+  TupleDataValueIdentifier,
+  UpdateTupleData,
 } from "../../src/output-plugins/pgoutput/common/types.js";
 import { ReplicaIdentityIdByte } from "../../src/output-plugins/pgoutput/common/parser.js";
 import { Function, HashSet, Match, Predicate } from "effect";
