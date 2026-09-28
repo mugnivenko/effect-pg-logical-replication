@@ -1,5 +1,5 @@
 {
-  "name": "pg-logical-replication",
+  "name": "effect-pg-logical-replication",
   "version": "3.0.0",
   "description": "PostgreSQL Location Replication client - logical WAL replication streaming",
   "keywords": [

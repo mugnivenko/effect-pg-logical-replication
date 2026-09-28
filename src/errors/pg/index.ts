@@ -9,14 +9,39 @@ import {
   ConnectionTerminatedUnexpectedly,
   ProtocolViolation,
 } from "./connection.js";
+import {
+  ClassObjectNotInPrerequisiteState,
+  ObjectInUse,
+  ObjectNotInPrerequisiteState,
+} from "./object-state.js";
+import {
+  AdminShutdown,
+  CannotConnectNow,
+  ClassOperatorIntervention,
+  CrashShutdown,
+  OperatorIntervention,
+} from "./operator-intervention.js";
 import { DatabaseError } from "pg";
-import { ReasonsFiels } from "./reasons-fields.js";
+import { ExeptionFields, ReasonTypeId } from "./common.js";
+
+
 
 export class UnknownError extends Schema.TaggedError<UnknownError>(
   "effect/pg/logical-replication/UnknownError",
-)("UnknownError", ReasonsFiels) {}
+)("UnknownError", ExeptionFields) {
 
-export type PgError = UnknownError | ClassConnectionException;
+  readonly [ReasonTypeId] = ReasonTypeId
+
+  get isRetryable(): boolean {
+    return false
+  }
+}
+
+export type PgError =
+  | UnknownError
+  | ClassConnectionException
+  | ClassObjectNotInPrerequisiteState
+  | ClassOperatorIntervention;
 
 function isDatabaseError(err: unknown): err is DatabaseError {
   return Predicate.hasProperty(err, "message") && Predicate.hasProperty(err, "code");
@@ -31,6 +56,15 @@ export function classify(cause: unknown, message?: string, operation?: string): 
       Match.when(ConnectionDoesNotExist.code, () => new ConnectionDoesNotExist(props)),
       Match.when(ConnectionFailure.code, () => new ConnectionFailure(props)),
       Match.when(ProtocolViolation.code, () => new ProtocolViolation(props)),
+      Match.when(
+        ObjectNotInPrerequisiteState.code,
+        () => new ObjectNotInPrerequisiteState(props),
+      ),
+      Match.when(ObjectInUse.code, () => new ObjectInUse(props)),
+      Match.when(OperatorIntervention.code, () => new OperatorIntervention(props)),
+      Match.when(AdminShutdown.code, () => new AdminShutdown(props)),
+      Match.when(CrashShutdown.code, () => new CrashShutdown(props)),
+      Match.when(CannotConnectNow.code, () => new CannotConnectNow(props)),
       Match.option,
     );
 

@@ -137,7 +137,7 @@ export class Client extends Context.Service<
 
 export const layer = (options: PgClientConfig) => Layer.effect(Client, make(options));
 
-export const layerFromConfig = (overrides?: Partial<PgClientConfig>): Layer.Layer<Client, any> =>
+export const layerFromConfig = (overrides?: Partial<PgClientConfig>): Layer.Layer<Client, PgError.PgError> =>
   Effect.gen(function* () {
     const config = yield* Config.all({
       host: Config.string("PGHOST"),

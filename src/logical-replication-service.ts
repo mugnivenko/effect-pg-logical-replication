@@ -186,7 +186,11 @@ const make = <A, E>(
               }),
             );
 
-            yield* plugin.start(client, slotName, lastLsnVal);
+            yield* plugin.start(client, slotName, lastLsnVal).pipe(
+              Effect.catchCause((cause) =>
+                 Cause.hasInterruptsOnly(cause) ? Effect.void : Queue.failCause(queue, cause),
+               ),
+            );
           }),
         );
 
