@@ -6,4 +6,4 @@ export const ExeptionFields = {
   operation: Schema.optional(Schema.String),
 };
 
-export const ReasonTypeId = "~effect/pg/logical-replication/PgError" as const
+export const ReasonTypeId = "~effect/pg/logical-replication/PgError" as const;

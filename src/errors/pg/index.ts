@@ -24,16 +24,13 @@ import {
 import { DatabaseError } from "pg";
 import { ExeptionFields, ReasonTypeId } from "./common.js";
 
-
-
 export class UnknownError extends Schema.TaggedError<UnknownError>(
   "effect/pg/logical-replication/UnknownError",
 )("UnknownError", ExeptionFields) {
-
-  readonly [ReasonTypeId] = ReasonTypeId
+  readonly [ReasonTypeId] = ReasonTypeId;
 
   get isRetryable(): boolean {
-    return false
+    return false;
   }
 }
 
@@ -56,10 +53,7 @@ export function classify(cause: unknown, message?: string, operation?: string): 
       Match.when(ConnectionDoesNotExist.code, () => new ConnectionDoesNotExist(props)),
       Match.when(ConnectionFailure.code, () => new ConnectionFailure(props)),
       Match.when(ProtocolViolation.code, () => new ProtocolViolation(props)),
-      Match.when(
-        ObjectNotInPrerequisiteState.code,
-        () => new ObjectNotInPrerequisiteState(props),
-      ),
+      Match.when(ObjectNotInPrerequisiteState.code, () => new ObjectNotInPrerequisiteState(props)),
       Match.when(ObjectInUse.code, () => new ObjectInUse(props)),
       Match.when(OperatorIntervention.code, () => new OperatorIntervention(props)),
       Match.when(AdminShutdown.code, () => new AdminShutdown(props)),

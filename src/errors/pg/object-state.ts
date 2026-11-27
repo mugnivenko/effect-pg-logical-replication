@@ -6,10 +6,10 @@ export class ObjectNotInPrerequisiteState extends Schema.TaggedError<ObjectNotIn
 )("ObjectNotInPrerequisiteState", ExeptionFields) {
   static code = "55000";
 
-  readonly [ReasonTypeId] = ReasonTypeId
+  readonly [ReasonTypeId] = ReasonTypeId;
 
   get isRetryable(): boolean {
-    return false
+    return false;
   }
 }
 
@@ -18,10 +18,10 @@ export class ObjectInUse extends Schema.TaggedError<ObjectInUse>(
 )("ObjectInUse", ExeptionFields) {
   static code = "55006";
 
-  readonly [ReasonTypeId] = ReasonTypeId
+  readonly [ReasonTypeId] = ReasonTypeId;
 
   get isRetryable(): boolean {
-    return true
+    return true;
   }
 }
 

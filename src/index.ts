@@ -15,3 +15,5 @@ export * as Client from "./client.js";
 
 export * as Lsn from "./lsn.js";
 export * as PgTimestamp from "./pg-timestamp.js";
+
+export * from "./errors/index.js";

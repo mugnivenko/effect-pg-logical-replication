@@ -1,6 +1,6 @@
 {
   "name": "effect-pg-logical-replication",
-  "version": "3.0.0",
+  "version": "3.0.2",
   "description": "PostgreSQL Location Replication client - logical WAL replication streaming",
   "keywords": [
     "cdc",
@@ -79,7 +79,6 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
-    "test": "vitest run",
     "test:watch": "vitest",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
@@ -87,29 +86,31 @@
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "lint": "oxlint",
-    "lint:fix": "oxlint --fix"
+    "lint:fix": "oxlint --fix",
+    "check": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "effect": "4.0.0-rc.112",
-    "pg": "^8.23.0"
+    "effect": "4.1.6",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
-    "@effect/sql-pg": "4.0.0-rc.112",
-    "@effect/vitest": "4.0.0-rc.112",
+    "@effect/sql-pg": "4.1.6",
+    "@effect/vitest": "4.1.6",
     "@faker-js/faker": "^10.6.0",
-    "@testcontainers/postgresql": "^12.1.0",
-    "@types/node": "^26.3.0",
+    "@testcontainers/postgresql": "^12.2.2",
+    "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
-    "oxfmt": "^0.65.0",
-    "oxlint": "^1.80.0",
-    "pg-protocol": "^1.16.0",
-    "pg-types": "^4.1.0",
-    "prettier": "^3.9.6",
-    "protobufjs": "^8.7.2",
-    "testcontainers": "^12.1.0",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
+    "pg-protocol": "^1.16.1",
+    "protobufjs": "^8.8.1",
+    "testcontainers": "^12.2.2",
     "ts-node": "^10.9.2",
     "typescript": "^7.0.2",
-    "vitest": "^4.1.11"
+    "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "effect": "^4.0.0"
   },
   "engines": {
     "node": ">=24.0.0"

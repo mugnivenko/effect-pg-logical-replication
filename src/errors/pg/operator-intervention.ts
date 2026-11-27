@@ -6,10 +6,10 @@ export class OperatorIntervention extends Schema.TaggedError<OperatorInterventio
 )("OperatorIntervention", ExeptionFields) {
   static code = "57000";
 
-  readonly [ReasonTypeId] = ReasonTypeId
+  readonly [ReasonTypeId] = ReasonTypeId;
 
   get isRetryable(): boolean {
-    return true
+    return true;
   }
 }
 
@@ -18,10 +18,10 @@ export class AdminShutdown extends Schema.TaggedError<AdminShutdown>(
 )("AdminShutdown", ExeptionFields) {
   static code = "57P01";
 
-  readonly [ReasonTypeId] = ReasonTypeId
+  readonly [ReasonTypeId] = ReasonTypeId;
 
   get isRetryable(): boolean {
-    return true
+    return true;
   }
 }
 
@@ -30,10 +30,10 @@ export class CrashShutdown extends Schema.TaggedError<CrashShutdown>(
 )("CrashShutdown", ExeptionFields) {
   static code = "57P02";
 
-  readonly [ReasonTypeId] = ReasonTypeId
+  readonly [ReasonTypeId] = ReasonTypeId;
 
   get isRetryable(): boolean {
-    return true
+    return true;
   }
 }
 
@@ -42,10 +42,10 @@ export class CannotConnectNow extends Schema.TaggedError<CannotConnectNow>(
 )("CannotConnectNow", ExeptionFields) {
   static code = "57P03";
 
-  readonly [ReasonTypeId] = ReasonTypeId
+  readonly [ReasonTypeId] = ReasonTypeId;
 
   get isRetryable(): boolean {
-    return true
+    return true;
   }
 }
 

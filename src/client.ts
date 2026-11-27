@@ -1,4 +1,4 @@
-import { Config, Context, Effect, Layer, Option, Predicate, Redacted } from "effect";
+import { Config, Context, Effect, Layer, Option, Predicate, Record, Redacted } from "effect";
 import { PgClientConfig } from "@effect/sql-pg/PgClient";
 
 import {
@@ -48,6 +48,8 @@ export const make = Effect.fnUntraced(function* (options: PgClientConfig) {
     }),
   );
 
+  const password = Effect.isEffect(options.password) ? yield* options.password : options.password;
+
   const client = yield* Effect.acquireRelease(
     Effect.try({
       try: () =>
@@ -58,9 +60,7 @@ export const make = Effect.fnUntraced(function* (options: PgClientConfig) {
           user: options.username,
           host: options.host,
           database: options.database,
-          ...(Predicate.isNotUndefined(options.password) && {
-            password: Redacted.value(options.password),
-          }),
+          ...(Predicate.isNotUndefined(password) && { password: Redacted.value(password) }),
           ssl: options.ssl,
           port: options.port,
           application_name: options.applicationName ?? "effect/pg/logical-replication",
@@ -137,14 +137,16 @@ export class Client extends Context.Service<
 
 export const layer = (options: PgClientConfig) => Layer.effect(Client, make(options));
 
-export const layerFromConfig = (overrides?: Partial<PgClientConfig>): Layer.Layer<Client, PgError.PgError> =>
+export const layerFromConfig = (
+  overrides?: Partial<PgClientConfig>,
+): Layer.Layer<Client, PgError.PgError> =>
   Effect.gen(function* () {
     const config = yield* Config.all({
-      host: Config.string("PGHOST"),
-      port: Config.int("PGPORT"),
-      username: Config.string("PGUSER"),
-      password: Config.redacted("PGPASSWORD"),
-      database: Config.string("PGDATABASE"),
+      host: Config.NonEmptyString("PGHOST"),
+      port: Config.Port("PGPORT"),
+      username: Config.NonEmptyString("PGUSER"),
+      password: Config.Redacted("PGPASSWORD"),
+      database: Config.NonEmptyString("PGDATABASE"),
     });
 
     return layer({

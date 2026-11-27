@@ -1,6 +1,8 @@
-import { Context, Effect, Layer } from "effect";
+import { Config, Context, Effect, Layer } from "effect";
 import { PgClient } from "@effect/sql-pg";
-import { Reactivity } from "effect/unstable/reactivity";
+import { Reactivity } from "effect/reactivity";
+
+import { makeTextRegistry } from "./text-codecs.js";
 
 export interface TestClientOptions {
   readonly slotName: string;
@@ -11,7 +13,14 @@ export interface TestClientOptions {
 export const makeTestClient = ({ slotName, decoderName, publicationName }: TestClientOptions) => {
   class TestClient extends Context.Service<TestClient>()("TestClient", {
     make: Effect.gen(function* () {
-      const client = yield* PgClient.makeClient({});
+      const config = yield* Config.all({
+        host: Config.String("PGHOST"),
+        port: Config.Port("PGPORT"),
+        database: Config.String("PGDATABASE"),
+        username: Config.String("PGUSER"),
+        password: Config.Redacted("PGPASSWORD"),
+      });
+      const client = yield* PgClient.makeClient({ ...config, types: makeTextRegistry() });
 
       yield* Effect.addFinalizer(() =>
         Effect.gen(function* () {
@@ -20,7 +29,7 @@ export const makeTestClient = ({ slotName, decoderName, publicationName }: TestC
         }),
       );
 
-      yield* client`SELECT * FROM pg_create_logical_replication_slot(${slotName}, ${decoderName})`;
+      yield* client`SELECT slot_name FROM pg_create_logical_replication_slot(${slotName}, ${decoderName})`;
       yield* client`CREATE PUBLICATION ${client(publicationName)} FOR ALL TABLES`;
 
       return client;

@@ -174,8 +174,9 @@ describe("decoder", () => {
         `;
 
         const logicalReplication = yield* PgoutputReplication;
-        const [{ lsn }] = yield* sql<{ lsn: string }>`SELECT pg_current_wal_lsn() AS lsn`;
-        const startLsn = yield* Lsn.fromString(lsn);
+        const [{ lsn: startLsn }] = yield* sql<{
+          lsn: Lsn.Lsn;
+        }>`SELECT pg_current_wal_lsn() AS lsn`;
         const { stream, acknowledge } = yield* logicalReplication.subscribe(
           "slot_pgoutput",
           startLsn,
@@ -326,8 +327,9 @@ describe("decoder", () => {
             `;
 
           const logicalReplication = yield* PgoutputReplication;
-          const [{ lsn }] = yield* sql<{ lsn: string }>`SELECT pg_current_wal_lsn() AS lsn`;
-          const startLsn = yield* Lsn.fromString(lsn);
+          const [{ lsn: startLsn }] = yield* sql<{
+            lsn: Lsn.Lsn;
+          }>`SELECT pg_current_wal_lsn() AS lsn`;
           const { stream, acknowledge } = yield* logicalReplication.subscribe(
             "slot_pgoutput",
             startLsn,
@@ -373,8 +375,9 @@ describe("decoder", () => {
             `;
 
           const logicalReplication = yield* PgoutputReplication;
-          const [{ lsn }] = yield* sql<{ lsn: string }>`SELECT pg_current_wal_lsn() AS lsn`;
-          const startLsn = yield* Lsn.fromString(lsn);
+          const [{ lsn: startLsn }] = yield* sql<{
+            lsn: Lsn.Lsn;
+          }>`SELECT pg_current_wal_lsn() AS lsn`;
           const { stream, acknowledge } = yield* logicalReplication.subscribe(
             "slot_pgoutput",
             startLsn,
@@ -422,8 +425,9 @@ describe("decoder", () => {
           const insertedIds = rows.map((row) => row.id);
 
           const logicalReplication = yield* PgoutputReplication;
-          const [{ lsn }] = yield* sql<{ lsn: string }>`SELECT pg_current_wal_lsn() AS lsn`;
-          const startLsn = yield* Lsn.fromString(lsn);
+          const [{ lsn: startLsn }] = yield* sql<{
+            lsn: Lsn.Lsn;
+          }>`SELECT pg_current_wal_lsn() AS lsn`;
           const { stream, acknowledge } = yield* logicalReplication.subscribe(
             "slot_pgoutput",
             startLsn,
@@ -488,8 +492,9 @@ describe("decoder", () => {
             `;
 
             const logicalReplication = yield* PgoutputReplication;
-            const [{ lsn }] = yield* sql<{ lsn: string }>`SELECT pg_current_wal_lsn() AS lsn`;
-            const startLsn = yield* Lsn.fromString(lsn);
+            const [{ lsn: startLsn }] = yield* sql<{
+              lsn: Lsn.Lsn;
+            }>`SELECT pg_current_wal_lsn() AS lsn`;
             const { stream, acknowledge } = yield* logicalReplication.subscribe(
               "slot_pgoutput",
               startLsn,
@@ -534,8 +539,9 @@ describe("decoder", () => {
         const sql = yield* TestClient;
 
         const logicalReplication = yield* PgoutputReplication;
-        const [{ lsn }] = yield* sql<{ lsn: string }>`SELECT pg_current_wal_lsn() AS lsn`;
-        const startLsn = yield* Lsn.fromString(lsn);
+        const [{ lsn: startLsn }] = yield* sql<{
+          lsn: Lsn.Lsn;
+        }>`SELECT pg_current_wal_lsn() AS lsn`;
         const { stream, acknowledge, heartbeat } = yield* logicalReplication.subscribe(
           "slot_pgoutput",
           startLsn,

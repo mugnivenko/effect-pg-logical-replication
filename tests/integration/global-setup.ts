@@ -1,7 +1,7 @@
 import { Context, Effect, Layer, ManagedRuntime, Redacted } from "effect";
 import { PostgreSqlContainer, StartedPostgreSqlContainer } from "@testcontainers/postgresql";
 import { PgClient } from "@effect/sql-pg";
-import { Reactivity } from "effect/unstable/reactivity";
+import { Reactivity } from "effect/reactivity";
 
 class PgContainer extends Context.Service<PgContainer, StartedPostgreSqlContainer>()(
   "PgContainer",
@@ -15,7 +15,7 @@ const PgContainerLive = Layer.effect(
   PgContainer,
   Effect.acquireRelease(
     Effect.promise(() =>
-      new PostgreSqlContainer("postgres:latest")
+      new PostgreSqlContainer("postgres:18-alpine")
         .withDatabase(database)
         .withUsername(username)
         .withPassword(password)
